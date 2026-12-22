@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano tienda de plugins</title>
+<meta name="claude:search" content="Plano de arquitectura editable para una tienda web que vende plugins descargables: pago por pasarela, confirmación por webhook y entrega del archivo por correo. Tiene un diagrama de flujo con nodos que se arrastran y se conectan con líneas, y una vista de recorrido por carriles sincronizada con el diagrama. Debajo compara opciones de pasarela de pago, frontend, backend, base de datos, almacenamiento, correo y hosting, con pros, contras y una recomendación. Parecido a un editor de diagramas o un tablero de swimlanes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--land:light-dark(#fbfbf2,#16303c);--sea:light-dark(#bfe3ee,#0f2a36);
+--ink:light-dark(#13242e,#e8f0ee);--ink2:light-dark(#3d4f59,#b6c6c8);--brown:light-dark(#a8551b,#e0925a);
+--mag:light-dark(#d6127e,#ff5fae);--grid:light-dark(#a3d2e2,#1b3c4a);--shadow:light-dark(#13242e22,#00000066);
+--l-cli:var(--mag);--l-web:light-dark(#1f6f99,#6fc0e8);--l-api:var(--ink);--l-pay:var(--brown);
+--l-db:light-dark(#5a4a9c,#b3a5f0);--l-files:light-dark(#8a6512,#e0c070);--l-mail:light-dark(#0f7d74,#5fd3c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.g{padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1.05;margin:0 0 8px}
+.top{padding-top:22px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+.top p{margin:0;max-width:62ch;font-size:16.5px}
+.top p b{color:var(--mag)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-width:640px}
+.chip{display:inline-flex;gap:6px;align-items:baseline;padding:5px 10px;border:1.5px solid var(--ink);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--land)}
+.chip span{color:var(--ink2)}
+.chip:hover{border-color:var(--mag)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:var(--land);border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--mag)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.card:focus-visible,a:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.bar1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;padding-bottom:10px;border-top:2px solid var(--ink)}
+.tabs{display:flex;gap:0;margin-right:auto;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden}
+.tabs button{border:0;border-radius:0;background:transparent}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.sep{width:1px;align-self:stretch;background:var(--grid)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:clamp(540px,76vh,860px);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.stage{position:relative;background:var(--sea);overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:44px;padding:0;font-size:20px}
+.hint{position:absolute;right:12px;bottom:12px;margin:0;font-size:13px;background:var(--land);padding:6px 10px;border-radius:8px;border:1px solid var(--grid);max-width:60%}
+#bwrap{position:absolute;inset:0;overflow:auto}
+.board{position:relative;display:grid;width:max-content;min-width:100%}
+.links{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.links path{fill:none;stroke:var(--ink);stroke-width:2;opacity:.55}
+.links path.bk{stroke:var(--brown);stroke-dasharray:6 5;opacity:.8}
+.links text{font-size:12.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:5;stroke-linejoin:round;text-anchor:middle}
+.bh{padding:10px 12px 4px;font-weight:700;font-size:13.5px;color:var(--ink2);position:relative;z-index:1}
+.lh{position:sticky;left:0;z-index:2;background:var(--bg);border-top:1px solid var(--grid);border-right:2px solid var(--c);padding:12px;display:flex;flex-direction:column;gap:2px;color:var(--c)}
+.lh svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lh b{font-size:15px;color:var(--ink)}
+.lh small{font-size:13px;font-weight:700}
+.cell{padding:12px 14px;display:flex;flex-direction:column;gap:12px;min-height:110px;border-top:1px solid var(--grid);position:relative;z-index:1}
+.cell.over{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.card{background:var(--land);border:2px solid var(--c);border-radius:10px;padding:10px 12px;box-shadow:4px 5px 0 var(--shadow);cursor:grab;max-width:240px}
+.card.sel{outline:3px solid var(--mag);outline-offset:3px}
+.card.dec{border-style:dashed}
+.ch{display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--land);font-weight:800;font-size:13px}
+.tag{font-size:13px;font-weight:700;color:var(--c)}
+.card h4{margin:6px 0 4px;font-size:16px;line-height:1.2}
+.card p{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink2)}
+.acts{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+.card.sel .acts{display:flex}
+.acts button{font-size:14px;padding:0 10px}
+aside.insp{background:var(--bg);border-left:2px solid var(--ink);padding:18px;overflow:auto}
+.insp h2{font-size:22px;margin:0 0 10px;line-height:1.1}
+.insp label{display:block;font-size:13.5px;font-weight:700;margin:12px 0 4px}
+.insp input,.insp select,.insp textarea{width:100%;font-size:16px;padding:9px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--land)}
+.insp textarea{min-height:96px;resize:vertical;line-height:1.4}
+.insp select,.insp input{min-height:44px}
+.insp ul{list-style:none;margin:0;padding:0}
+.insp li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--grid);font-size:14px}
+.insp li button{min-height:36px;width:36px;padding:0;font-size:18px}
+.insp .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.muted{color:var(--ink2)}
+.danger{color:var(--mag);border-color:var(--mag)}
+.help ol{padding-left:20px;margin:8px 0}
+.help li{display:list-item;border:0;padding:3px 0;font-size:15px}
+.stats{display:flex;gap:18px;margin-top:14px}
+.stats b{display:block;font-size:30px;font-weight:800;line-height:1}
+.stats span{font-size:13.5px;color:var(--ink2)}
+.found{padding-top:34px;padding-bottom:34px;background:var(--ink);color:var(--bg)}
+.found h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px}
+.fg h3{margin:0 0 6px;font-size:18px;line-height:1.2;color:light-dark(#ff8cc4,#d6127e)}
+.fg p{margin:0;font-size:15.5px;opacity:.92}
+.tech{padding-top:40px;padding-bottom:60px;max-width:1320px;margin:0 auto}
+.tech>h2{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px}
+.tech>p{margin:0 0 8px;max-width:70ch}
+.note{font-size:13.5px;color:var(--ink2)}
+.rubro{margin-top:46px;padding-top:26px;border-top:2px solid var(--ink);scroll-margin-top:16px}
+.rubro header h3{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:2px 0 6px;font-weight:800}
+.rn{font-size:14px;font-weight:700;color:var(--brown)}
+.part{margin-top:26px}
+.part>h4{font-size:22px;line-height:1.15;margin:0 0 10px;font-weight:800}
+.what{font-size:17px;max-width:72ch;margin:0 0 16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 40px}
+.two h5,.opt h6{font-size:15px;margin:0 0 6px}
+dl{margin:0;display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:8px 16px;font-size:15px}
+dt{font-weight:700}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:15px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:13.5px}
+.toc{display:flex;gap:8px;padding:12px 0;margin-top:10px}
+.toc a{flex:none;padding:8px 14px;border:1.5px solid var(--ink);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}
+.toc a:hover{border-color:var(--mag)}
+table.cmp{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--land)}
+.cmp th{text-align:left;background:var(--ink);color:var(--bg);padding:9px 10px;font-size:13.5px;vertical-align:bottom}
+.cmp td{padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+.cmp tr.isrec td{background:color-mix(in srgb,var(--mag) 9%,var(--land))}
+.cmp td a{color:var(--ink);font-weight:700}
+.rec{font-size:13px;font-weight:700;background:var(--mag);color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
+.opt{border:1.5px solid var(--grid);border-radius:12px;padding:14px;display:flex;flex-direction:column;background:var(--land)}
+.opt.on{border:2.5px solid var(--mag)}
+.opt .on1{font-size:17px;margin:0 0 8px}
+.opt h6{margin:8px 0 2px;font-size:14px}
+.opt ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.45}
+.opt ul.no li::marker{color:var(--mag)}
+.ideal{font-size:14.5px;margin:10px 0 14px}
+.opt .use{margin-top:auto}
+.opt.on .use{background:var(--mag);border-color:var(--mag);color:#fff}
+.recb{background:var(--sea);border-radius:12px;padding:18px 22px}
+.recb ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:90ch}
+.concl{border-left:4px solid var(--mag);padding-left:18px}
+.concl p{margin:0;font-size:17px;max-width:80ch}
+.concl .alt{margin-top:8px;color:var(--mag);font-weight:600;font-size:15px}
+.cost{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.cost li{display:flex;flex-direction:column}
+.cost span{font-size:14px;color:var(--ink2)}
+.cost b{font-size:26px;font-weight:800;line-height:1.15}
+.cost small{font-size:13.5px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--grid)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:700;color:var(--ink2)}.stack td:empty{display:none}}
+dialog{border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);width:min(680px,92vw);padding:20px}
+dialog::backdrop{background:#0008}
+dialog textarea{width:100%;height:300px;font:13.5px/1.4 ui-monospace,monospace;border:1.5px solid var(--ink);border-radius:8px;padding:10px;background:var(--land)}
+dialog h2{margin:0 0 8px}
+#msg{font-size:14px;font-weight:600;color:var(--mag)}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:70vh;min-height:460px}aside.insp{border-left:0;border-top:2px solid var(--ink)}.hint{display:none}}
+@media(prefers-reduced-motion:no-preference){.card,.opt{transition:border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top g">
+  <div>
+    <h1>Plano de la tienda de plugins</h1>
+    <p>El plugin se entrega <b>solo cuando la pasarela confirma el pago con un webhook firmado</b>. La página de “gracias” nunca decide nada: así nadie recibe un plugin sin pagar, y nadie paga sin recibirlo.</p>
+  </div>
+  <nav class="chips" id="stack" aria-label="Tecnologías elegidas"></nav>
+</header>
+
+<div class="bar1 g" role="toolbar" aria-label="Herramientas del plano">
+  <div class="tabs" role="tablist">
+    <button id="t-flow" role="tab" type="button" aria-selected="true">Diagrama de flujo</button>
+    <button id="t-board" role="tab" type="button" aria-selected="false">Recorrido visual</button>
+  </div>
+  <button id="b-step" type="button">+ Paso</button>
+  <button id="b-dec" type="button">+ Decisión</button>
+  <button id="b-auto" type="button">Ordenar</button>
+  <span class="sep"></span>
+  <button id="b-undo" type="button" title="Ctrl+Z">Deshacer</button>
+  <button id="b-redo" type="button" title="Ctrl+Y">Rehacer</button>
+  <button id="b-json" type="button">Exportar / importar</button>
+  <button id="b-reset" type="button">Restaurar</button>
+</div>
+
+<main class="work">
+  <div class="stage">
+    <svg id="cv" aria-label="Diagrama de flujo editable">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mag)"/></marker>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--brown)"/></marker>
+      </defs>
+      <g id="vp"><rect class="bgr" x="-20000" y="-20000" width="40000" height="40000" fill="url(#grid)"/><g id="gE"></g><g id="gN"></g><path id="tmp" fill="none" stroke="var(--mag)" stroke-width="2.5" stroke-dasharray="6 5"/></g>
+    </svg>
+    <div class="zoom"><button id="z-out" type="button" aria-label="Alejar">−</button><button id="z-in" type="button" aria-label="Acercar">+</button><button id="z-fit" type="button" style="width:auto;padding:0 12px;font-size:15px">Ajustar</button></div>
+    <p class="hint" id="hint">Arrastra un paso para moverlo. Arrastra desde su punto derecho hasta otro paso para unirlos.</p>
+    <div id="bwrap" hidden><div class="board" id="board"></div></div>
+  </div>
+
+  <aside class="insp" aria-label="Detalle del elemento seleccionado">
+    <div id="i-empty" class="help">
+      <h2>Cómo se usa</h2>
+      <ol>
+        <li>Toca un paso para editarlo aquí.</li>
+        <li>Arrastra el punto derecho de un paso hasta otro para conectarlos.</li>
+        <li>Toca una línea para ponerle nombre o borrarla.</li>
+        <li>En <b>Recorrido visual</b>, arrastra una tarjeta a otro carril para cambiar quién hace ese paso.</li>
+        <li>Todo cambio se ve en las dos pestañas a la vez.</li>
+      </ol>
+      <div class="stats"><div><b id="s-n">0</b><span>pasos</span></div><div><b id="s-e">0</b><span>conexiones</span></div><div><b id="s-m">0</b><span>momentos</span></div></div>
+    </div>
+    <div id="i-node" hidden>
+      <h2>Paso</h2>
+      <label for="f-title">Nombre</label>
+      <input id="f-title" type="text" autocomplete="off">
+      <label for="f-detail">Qué pasa aquí</label>
+      <textarea id="f-detail"></textarea>
+      <label for="f-lane">Quién lo hace</label>
+      <select id="f-lane"></select>
+      <label for="f-type">Forma</label>
+      <select id="f-type"><option value="start">Inicio</option><option value="step">Paso</option><option value="decision">Decisión</option></select>
+      <label>Va hacia</label>
+      <ul id="f-out"></ul>
+      <label for="f-link" class="muted">Añadir conexión</label>
+      <select id="f-link"></select>
+      <div class="row"><button id="b-after" type="button">+ Paso después</button><button id="b-del" type="button" class="danger">Eliminar paso</button></div>
+    </div>
+    <div id="i-edge" hidden>
+      <h2>Conexión</h2>
+      <p id="f-eft" class="muted"></p>
+      <label for="f-elabel">Etiqueta</label>
+      <input id="f-elabel" type="text" autocomplete="off" placeholder="sí, no, redirige…">
+      <div class="row"><button id="b-flip" type="button">Invertir sentido</button><button id="b-edel" type="button" class="danger">Eliminar conexión</button></div>
+    </div>
+  </aside>
+</main>
+
+<section class="found g" aria-labelledby="fh">
+  <h2 id="fh">Cimientos que no cambian, elijas la tecnología que elijas</h2>
+  <div class="fg">
+    <div><h3>El precio vive en el servidor</h3><p>El navegador solo envía qué plugin quiere el cliente. El precio se lee de la base de datos; así nadie puede editar la página y pagar 1 dólar.</p></div>
+    <div><h3>Solo el webhook marca “pagado”</h3><p>La pasarela avisa a tu servidor con un mensaje firmado. Se verifica la firma, el monto y la moneda antes de tocar el pedido.</p></div>
+    <div><h3>Cada aviso se procesa una vez</h3><p>Las pasarelas reintentan los avisos. El id del evento se guarda como único: un aviso repetido no envía dos correos ni duplica la venta.</p></div>
+    <div><h3>Archivos privados, enlaces que caducan</h3><p>Los .zip nunca están en una carpeta pública. Cada compra recibe un enlace firmado con fecha de caducidad y número máximo de descargas.</p></div>
+  </div>
+</section>
+
+<section class="tech g" aria-labelledby="th">
+  <h2 id="th">Con qué lo construimos</h2>
+  <p>Cada rubro se explica en cuatro partes: qué es y cómo lo usará tu tienda, las opciones con su tabla comparativa, la recomendación con sus razones y una conclusión. Pulsa <b>Usar en el plano</b> en cualquier opción para cambiar esa pieza: el diagrama y el recorrido se actualizan.</p>
+  <p class="note">Asumo que vendes desde Perú, porque mencionaste Niubiz. Comisiones y planes son aproximados (diciembre 2026) y cambian según tu volumen: confírmalos en el tarifario oficial de cada servicio antes de abrir cuenta.</p>
+  <nav class="scroll toc" aria-label="Rubros"><a href="#r-pay">Pasarela</a><a href="#r-web">Web</a><a href="#r-api">Servidor</a><a href="#r-db">Base de datos</a><a href="#r-files">Archivos</a><a href="#r-mail">Correo</a><a href="#r-host">Hosting</a><a href="#resumen">Resumen final</a></nav>
+  <div id="rubros"></div>
+  <article class="rubro" id="resumen">
+    <header><span class="rn">Resumen final</span><h3>Todo el stack en una mirada</h3></header>
+    <p class="what">El cliente ve la tienda hecha con <b>Next.js</b>; el mismo proyecto tiene las rutas de servidor que guardan pedidos en <b>Supabase</b>, cobran con <b>Mercado Pago</b> (Perú) y <b>PayPal</b> (extranjero), entregan los plugins desde <b>Cloudflare R2</b> y avisan por <b>Resend</b>. Todo corre en <b>Vercel</b> con HTTPS. Cada pieza se puede cambiar sola, porque el plano las separa.</p>
+    <div class="scroll"><table class="cmp stack"><thead><tr><th>Rubro</th><th>Elegida en el plano</th><th>Por qué</th></tr></thead><tbody id="sum"></tbody></table></div>
+    <div class="part"><h4>Cómo medir de dónde compran</h4>
+      <p class="what">Hoy no tienes datos, y está bien: la tienda los irá juntando sola desde la primera venta. Estos son los datos que guardará y lo que harás con ellos.</p>
+      <div class="two">
+        <div><h5>Qué se registra en cada pedido</h5><ol class="steps">
+          <li>El país que el cliente elige en el formulario.</li>
+          <li>El país que detecta el hosting por su conexión (Vercel lo envía en cada visita, sin costo).</li>
+          <li>La pasarela que eligió: Mercado Pago o PayPal.</li>
+          <li>Si terminó de pagar o abandonó en la página de pago.</li>
+          <li>Visitas por país, con la analítica del hosting, para comparar visitas contra compras.</li>
+        </ol></div>
+        <div><h5>Cuándo cambiar algo</h5><dl>
+          <dt>Más de la mitad de las ventas son extranjeras</dt><dd>Evalúa Paddle o Lemon Squeezy: cobran por ti y pagan el IVA de cada país.</dd>
+          <dt>Un país pasa del 20 % (México, Chile, Colombia…)</dt><dd>Suma sus medios locales, por ejemplo Mercado Pago de ese país.</dd>
+          <dt>Muchos peruanos abandonan o piden Yape</dt><dd>Suma Culqi como tercer botón.</dd>
+          <dt>PayPal casi no se usa</dt><dd>Quítalo y ahorra comisiones.</dd>
+        </dl></div>
+      </div>
+      <p class="note" style="margin-top:14px">Precios: muéstralos en dólares, como el resto del software para ingeniería, con el equivalente en soles para Perú. Más adelante convendrá un sistema de licencias (una clave por compra que el plugin valida), porque un .zip se puede compartir.</p>
+    </div>
+    <div class="part concl"><h4>Cuánto cuesta empezar</h4>
+      <ul class="cost">
+        <li><span>Mercado Pago y PayPal</span><b>Sin mensualidad</b><small>solo comisión por venta</small></li>
+        <li><span>Next.js, Supabase, R2, Resend</span><b>0 USD</b><small>planes gratuitos al inicio</small></li>
+        <li><span>Vercel</span><b>0 → ≈ 20 USD/mes</b><small>gratis al desarrollar, Pro al vender</small></li>
+        <li><span>Dominio</span><b>≈ 10–15 USD/año</b><small>tutienda.com</small></li>
+      </ul>
+      <p>Mientras construyes y pruebas, el costo fijo es prácticamente solo el dominio. Al abrir la tienda, unos 20 USD al mes más la comisión de cada venta.</p>
+    </div>
+  </article>
+</section>
+
+<dialog id="dlg">
+  <h2>Plano en JSON</h2>
+  <p class="muted">Copia este texto para guardarlo o pásamelo para construir la web. Pega uno guardado y pulsa Cargar.</p>
+  <textarea id="f-json" spellcheck="false" aria-label="Plano en formato JSON"></textarea>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+    <button id="b-copy" type="button">Copiar</button><button id="b-load" type="button">Cargar</button><button id="b-close" type="button">Cerrar</button><span id="msg" role="status"></span>
+  </div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LANES=[
+ {id:'cliente',n:'Cliente',c:'var(--l-cli)'},
+ {id:'web',n:'Web',c:'var(--l-web)'},
+ {id:'api',n:'Servidor',c:'var(--l-api)'},
+ {id:'pay',n:'Pasarela',c:'var(--l-pay)'},
+ {id:'db',n:'Datos',c:'var(--l-db)'},
+ {id:'files',n:'Archivos',c:'var(--l-files)'},
+ {id:'mail',n:'Correo',c:'var(--l-mail)'}];
+const LI=Object.fromEntries(LANES.map((l,i)=>[l.id,i]));
+const ICON={
+ cliente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/>',
+ web:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ api:'<rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/>',
+ pay:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
+ db:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+ files:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5m-2.5-2.5L12 16l2.5-2.5"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>'};
+
+const RUBROS=[
+{id:'pay',n:'Pasarela de pago',short:'Pasarela',rec:'mppp',
+ what:'Es el servicio que cobra el dinero al cliente por ti. Recibe la tarjeta (o el pago con Yape o PagoEfectivo), habla con el banco, aprueba o rechaza el cobro y te deposita el dinero, menos una comisión. Tu web nunca toca los datos de la tarjeta: eso te protege del fraude y de las exigencias legales de manejar tarjetas.',
+ concepts:[['Checkout (página de pago)','La pantalla donde el cliente paga. Puede ser una página de la pasarela (redirección) o una ventana dentro de tu web.'],['Comisión','Lo que la pasarela descuenta de cada venta: un porcentaje, a veces un monto fijo y el IGV. Con 4 % + IGV, de S/ 100 recibes unos S/ 95.'],['Webhook (notificación)','Mensaje automático que la pasarela envía a tu servidor: “el pedido X fue pagado”. Es la única confirmación confiable.'],['Firma del webhook','Código secreto que prueba que el aviso vino de la pasarela y no de alguien que lo inventa.'],['Modo de prueba (sandbox)','Copia de la pasarela con dinero ficticio y tarjetas de prueba, para programar sin cobrar de verdad.'],['Liquidación','Cuándo llega el dinero a tu cuenta: al instante o varios días después, según el plan.'],['Contracargo','El cliente reclama a su banco y el banco revierte el pago. En productos digitales ayuda guardar el registro de descarga.'],['Comerciante registrado','Empresa que vende en tu nombre y paga los impuestos de cada país del comprador (Lemon Squeezy, Paddle).']],
+ how:['El cliente pulsa Comprar y escribe su correo.','Tu servidor crea el pedido y pide a la pasarela un enlace de pago, con el precio leído de tu base de datos.','El cliente paga en la página segura de la pasarela.','La pasarela avisa a tu servidor por webhook; el servidor lo verifica y entrega el plugin.','El cliente vuelve a tu página de gracias.'],
+ cols:['Opera en Perú','Medios de pago','Clientes del extranjero','Facilidad para programar','Requisitos','Comisión aprox. por tarjeta'],
+ opts:[
+ {id:'mppp',n:'Mercado Pago + PayPal',sn:'MP + PayPal',row:['Sí','Tarjetas peruanas y extranjeras, PagoEfectivo, saldo PayPal','Sí: PayPal en dólares para el resto del mundo','Alta: dos integraciones sencillas que llegan al mismo webhook','DNI o RUC y una cuenta PayPal','MP ≈ 3,5–4,5 % + IGV; PayPal ≈ 5 % + cargo fijo'],
+  si:['Cubres Perú con medios locales y al resto de Latinoamérica y el mundo con PayPal','El cliente elige el botón que conoce, así abandona menos el pago','Las dos avisan al mismo flujo de webhook','Sin mensualidades: pagas solo cuando vendes'],
+  no:['Dos paneles y dos cuentas que revisar','PayPal cobra más y retirar a un banco peruano tiene costo'],ideal:'Empiezas sin datos y quieres vender a Perú y al extranjero desde el primer día.'},
+ {id:'mp',n:'Mercado Pago',sn:'Mercado Pago',row:['Sí','Tarjetas, PagoEfectivo; Yape solo con Checkout API','Sí, con recargo','Alta: Checkout Pro, SDK de Node.js, docs en español','DNI o RUC','≈ 3,5–4,5 % + IGV'],
+  si:['Puedes empezar como persona natural, sin esperar una afiliación','Checkout Pro es una página de pago lista: encaja exacto con el plano','Notificaciones firmadas y modo de prueba con usuarios de prueba','Marca que el comprador peruano conoce y en la que confía'],
+  no:['Yape solo con la integración avanzada (Checkout API)','Según el plan, el dinero tarda días en liberarse','El soporte es por formularios'],ideal:'Empiezas solo y vendes sobre todo en Perú.'},
+ {id:'culqi',n:'Culqi',sn:'Culqi',row:['Sí (grupo BCP)','Tarjetas, Yape, PagoEfectivo, cuotas','Sí, comisión mayor','Alta: API moderna para programadores','Orientado a negocios con RUC','≈ 4 % + S/ 0,30'],
+  si:['Yape incluido en su checkout','API clara con webhooks y modo de prueba','Respaldo del BCP'],
+  no:['Comisión más alta con tarjetas extranjeras','Menos conocido por el comprador que Mercado Pago'],ideal:'Muchos de tus clientes quieren pagar con Yape.'},
+ {id:'izipay',n:'Izipay',sn:'Izipay',row:['Sí (Interbank)','Tarjetas, Yape, Plin','Limitado','Media','RUC','Según contrato'],
+  si:['Acepta Yape y Plin','Si un día vendes en persona, usa el mismo proveedor de POS'],
+  no:['Documentación para programadores menos clara','Pensado sobre todo para comercios con tienda física'],ideal:'Ya trabajas con Interbank o también vendes en persona.'},
+ {id:'niubiz',n:'Niubiz',sn:'Niubiz',row:['Sí, el procesador más grande','Visa, Mastercard y otras','Sí','Baja: afiliación, credenciales por ambiente','RUC, cuenta bancaria, DNI del representante','≈ 3,5–5,5 % según volumen, más cargos mensuales'],
+  si:['La red de tarjetas más grande del Perú','Tarifas negociables cuando vendes mucho'],
+  no:['Afiliación lenta y con papeleo','Con poco volumen te asignan la tarifa más alta','Integración más compleja y webhooks con poco tiempo de respuesta'],ideal:'Facturas más de S/ 15 000 al mes y puedes negociar.'},
+ {id:'paypal',n:'PayPal',sn:'PayPal',row:['Sí, para recibir','Saldo PayPal y tarjetas internacionales','Excelente','Media','Correo y cuenta bancaria','≈ 5 % + cargo fijo, más conversión de moneda'],
+  si:['Compradores de todo el mundo ya tienen cuenta','Cobras en dólares'],
+  no:['Comisiones de las más altas','Retirar a un banco peruano tiene costo','Disputas frecuentes con productos digitales'],ideal:'Lo agregas como segundo botón para clientes de fuera.'},
+ {id:'ls',n:'Lemon Squeezy o Paddle',sn:'Lemon Squeezy',row:['Te pagan desde fuera (confirma tu país)','Tarjetas internacionales, PayPal, Apple Pay','Excelente: pagan los impuestos de cada país','Alta','Revisión y aprobación de tu tienda','≈ 5 % + 0,50 USD'],
+  si:['Se encargan del IVA de cada país del comprador','Traen claves de licencia y entrega de archivos'],
+  no:['Comisión alta','Gran parte del flujo ocurre en su plataforma, no en la tuya'],ideal:'La mayoría de tus clientes está fuera del Perú.'},
+ {id:'stripe',n:'Stripe',sn:'Stripe',row:['No directamente: pide empresa en EE. UU. u otro país soportado','Tarjetas y billeteras digitales','Excelente','La más alta del sector','Empresa en un país soportado','≈ 2,9 % + 0,30 USD (EE. UU.)'],
+  si:['La mejor herramienta para programadores'],
+  no:['No abre cuentas a negocios peruanos; crear una empresa afuera cuesta y obliga a declarar allá'],ideal:'Ya tienes una empresa en un país donde Stripe opera.'}],
+ recWhy:['Todavía no sabes de dónde comprarán: con dos botones no cierras ninguna puerta.','Mercado Pago cubre al comprador peruano (tarjetas locales, PagoEfectivo) y también acepta tarjetas extranjeras.','PayPal es el medio que más ingenieros y empresas de fuera ya tienen, y cobra en dólares, la moneda habitual del software.','Las dos se abren sin empresa, sin afiliación y sin mensualidad: si un mes no vendes, no pagas nada.','Tu servidor guarda el país y la pasarela de cada compra; con esos datos decides el siguiente paso.'],
+ concl:'Los plugins para AutoCAD, Revit y Civil 3D tienen público en toda Latinoamérica, no solo en Perú. Empieza con dos botones, Mercado Pago para Perú y PayPal para el resto, ambos conectados al mismo webhook, y registra el país de cada venta. Con unos meses de datos decides: si la mayoría es extranjera, Paddle o Lemon Squeezy te resuelven los impuestos de cada país; si domina Perú y te piden Yape, sumas Culqi. Cambiar o sumar una pasarela no obliga a rehacer la web.'},
+
+{id:'web',n:'Web (lo que ve el cliente)',short:'Web',rec:'next',
+ what:'Es la parte de la tienda que el cliente ve y toca en su navegador: el catálogo, la página de cada plugin con capturas y precio, el formulario con su correo y la página de gracias. Se construye con un framework, una caja de herramientas que ordena páginas, estilos y componentes para no empezar de cero.',
+ concepts:[['Frontend','Todo lo que corre en el navegador del cliente.'],['Framework','Herramientas y reglas para construir la web de forma ordenada (Next.js, Astro).'],['Renderizado en servidor','La página se arma en el servidor y llega lista; Google la lee mejor.'],['SEO','Que tu plugin aparezca en Google cuando alguien busca lo que resuelve.'],['Componente','Pieza reutilizable, como la tarjeta de un plugin en el catálogo.'],['CMS','Panel para editar contenido sin programar, como WordPress.']],
+ how:['Inicio con el catálogo de plugins, leído de la base de datos.','Página de cada plugin: descripción, capturas, precio y botón Comprar.','Formulario con correo y nombre, validado antes de enviar.','Página de gracias y página “reenviar mi enlace”.'],
+ cols:['Tipo','Lenguaje','SEO','Incluye servidor','Aprendizaje','Costo'],
+ opts:[
+ {id:'next',n:'Next.js',sn:'Next.js',row:['Framework completo','JavaScript / TypeScript','Excelente','Sí','Media','Gratis'],
+  si:['Web y servidor en un mismo proyecto','Páginas generadas en servidor, buenas para Google','La mayor comunidad y cantidad de tutoriales'],no:['Cuesta más aprenderlo que HTML plano','Cambia de versión a menudo'],ideal:'Quieres crecer sin rehacer la web.'},
+ {id:'astro',n:'Astro',sn:'Astro',row:['Framework de contenido','JavaScript','Excelente','Parcial','Baja a media','Gratis'],
+  si:['Páginas rapidísimas, ideal para catálogos','Permite algunas rutas de servidor'],no:['Menos ejemplos de pagos y webhooks','Con lógica compleja acabas sumando otra pieza'],ideal:'La web es casi toda contenido.'},
+ {id:'html',n:'HTML y JavaScript plano',sn:'HTML',row:['Archivos sueltos','HTML, CSS, JS','Manual','No','Baja al inicio, alta después','Gratis'],
+  si:['Nada nuevo que aprender'],no:['Catálogo y plantillas, todo a mano','Necesitas un servidor aparte igualmente'],ideal:'Un prototipo de una sola página.'},
+ {id:'woo',n:'WordPress y WooCommerce',sn:'WooCommerce',row:['CMS con tienda','PHP con plugins','Bueno','Sí, el de WordPress','Baja','Gratis + hosting y extensiones'],
+  si:['Ya trae productos descargables, carrito y correos','Hay extensiones para Mercado Pago, Culqi, Niubiz y PayPal'],no:['Dependes de plugins de terceros y sus actualizaciones','Blanco frecuente de ataques: pide mantenimiento','Cambiar el flujo cuesta más que programarlo'],ideal:'Quieres vender ya, sin programar, y aceptas sus límites.'}],
+ recWhy:['Un solo proyecto para web y servidor: un lenguaje, un despliegue y menos piezas que se rompan.','Cada página de plugin llega armada desde el servidor y puede posicionar en Google.','Mercado Pago, Supabase, R2 y Resend tienen librerías de JavaScript que se usan directamente.','Es el framework con más comunidad: hay ayuda para casi cualquier problema.'],
+ concl:'La web es tu vitrina. Next.js la construye junto con el servidor en un solo proyecto, con buen SEO y todas las piezas del stack hablando el mismo lenguaje. WooCommerce arranca más rápido sin programar, pero te ata a sus plugins y te quita control del pago y la entrega, justo lo que quieres dominar.'},
+
+{id:'api',n:'Servidor (backend)',short:'Servidor',rec:'nextapi',
+ what:'Es el cerebro que el cliente no ve. Guarda las claves secretas, habla con la pasarela, la base de datos, el almacenamiento y el correo, y decide cuándo un pedido está pagado. Todo lo que tiene que ver con dinero o con archivos privados pasa por aquí, nunca por el navegador.',
+ concepts:[['Backend','Código que corre en un servidor, no en el navegador del cliente.'],['Ruta (API)','Una dirección del servidor que hace una tarea, por ejemplo /api/checkout.'],['Variables de entorno','Donde se guardan las claves secretas, fuera del código.'],['Idempotencia','Procesar dos veces el mismo aviso da el mismo resultado: no hay doble entrega.'],['Serverless','El código corre solo cuando llega una petición; no pagas un servidor encendido todo el día.']],
+ how:['/api/checkout: recibe plugin y correo, crea el pedido y la preferencia de pago.','/api/webhook: recibe el aviso de la pasarela, lo verifica y entrega.','/api/descarga: comprueba el token y envía al archivo con un enlace firmado.','/api/reenviar: manda de nuevo el enlace si el cliente lo perdió.'],
+ cols:['Lenguaje','Proyecto','Despliegues','Mantenimiento','Ideal para'],
+ opts:[
+ {id:'nextapi',n:'Rutas de servidor de Next.js',sn:'Next.js',row:['JavaScript / TypeScript','El mismo que la web','Uno','Mínimo','Pocas rutas, como aquí'],
+  si:['Vive junto a la web','Las claves nunca llegan al navegador'],no:['En hosting serverless cada petición tiene tiempo límite; para este flujo sobra'],ideal:'Tu backend son unas pocas rutas.'},
+ {id:'express',n:'Node.js y Express',sn:'Express',row:['JavaScript','Separado','Dos','Medio','Servidor siempre encendido'],
+  si:['Clásico, sencillo, muchísimos tutoriales'],no:['Dos proyectos y dos despliegues','Tú montas seguridad y reinicios'],ideal:'Tendrás procesos largos o separas la web.'},
+ {id:'fastapi',n:'Python y FastAPI',sn:'FastAPI',row:['Python','Separado','Dos','Medio','Si ya sabes Python'],
+  si:['Muy claro y rápido'],no:['Otro lenguaje distinto al de la web'],ideal:'Ya programas en Python.'},
+ {id:'laravel',n:'PHP y Laravel',sn:'Laravel',row:['PHP','Separado o completo','Uno o dos','Medio','Si ya sabes PHP'],
+  si:['Trae colas, correos y base de datos'],no:['Otro lenguaje y otro tipo de hosting'],ideal:'Ya conoces PHP.'}],
+ recWhy:['Tu servidor solo necesita cuatro rutas: no justifica un proyecto aparte.','Mismo lenguaje que la web: aprendes una sola cosa.','Las claves secretas quedan en variables de entorno del servidor, nunca en el navegador.','Si algún día necesitas procesos pesados, se agrega un servicio sin tocar el flujo.'],
+ concl:'El servidor custodia el dinero y los archivos. Las rutas de servidor de Next.js resuelven sus cuatro tareas en el mismo proyecto que la web, en el mismo lenguaje y con un solo despliegue. Express, FastAPI o Laravel también funcionan, pero duplican proyectos sin aportar nada a una tienda de este tamaño.'},
+
+{id:'db',n:'Base de datos',short:'Datos',rec:'supa',
+ what:'Es la memoria de la tienda. Guarda qué plugins vendes y a qué precio, cada pedido con su correo y su estado, cada aviso de pago recibido y cada enlace de descarga entregado. Si el servidor se reinicia, nada se pierde porque todo vive aquí.',
+ concepts:[['Tabla','Como una hoja de cálculo: “pedidos” tiene una fila por pedido.'],['Base relacional (SQL)','Tablas conectadas: un pedido apunta a un plugin.'],['Restricción única','La base rechaza un duplicado; así un aviso de pago repetido no se procesa dos veces.'],['Transacción','Varios cambios que se guardan todos juntos o ninguno.'],['Copia de seguridad','Respaldo automático por si algo sale mal.']],
+ how:['plugins: nombre, descripción, precio y archivo.','pedidos: plugin, correo, monto, estado (pendiente, pagado, entregado) e id del pago.','eventos_pago: id único de cada aviso de la pasarela.','descargas: token, fecha de caducidad y número de descargas.'],
+ cols:['Tipo','Plan gratuito','Panel visual','Evita duplicados','Extras'],
+ opts:[
+ {id:'supa',n:'PostgreSQL en Supabase',sn:'Supabase',row:['PostgreSQL (SQL)','Sí; se pausa si no hay uso','Muy completo','Sí','Archivos, usuarios, respaldos'],
+  si:['Ves ventas y clientes en un panel sin programar','PostgreSQL: transacciones y campos únicos'],no:['El plan gratuito pausa proyectos inactivos; el de pago ronda 25 USD/mes'],ideal:'Quieres ver tus ventas desde el primer día.'},
+ {id:'neon',n:'PostgreSQL en Neon',sn:'Neon',row:['PostgreSQL (SQL)','Sí, generoso','Básico','Sí','Ramas para probar cambios'],
+  si:['PostgreSQL puro que se apaga solo sin visitas'],no:['Panel de datos más simple'],ideal:'Quieres solo un PostgreSQL barato.'},
+ {id:'mysql',n:'MySQL',sn:'MySQL',row:['MySQL (SQL)','Según el hosting','phpMyAdmin','Sí','Muy extendido'],
+  si:['Barato en hostings tradicionales'],no:['Pocas ventajas frente a PostgreSQL hoy'],ideal:'Tu hosting ya lo incluye.'},
+ {id:'mongo',n:'MongoDB Atlas',sn:'MongoDB',row:['Documentos (NoSQL)','Sí','Sí','Parcial','Esquema flexible'],
+  si:['Guardas documentos sin diseñar tablas'],no:['Pedidos, plugins y descargas están relacionados: encajan mejor en tablas'],ideal:'Datos muy variables y sin relaciones.'},
+ {id:'sqlite',n:'SQLite o Turso',sn:'SQLite',row:['SQL en un archivo','Sí','No','Sí','Ideal para pruebas'],
+  si:['Cero configuración'],no:['En hosting serverless el disco se borra: necesitas Turso'],ideal:'Pruebas en tu computadora.'}],
+ recWhy:['Un pedido pasa por estados y nunca debe procesarse dos veces: PostgreSQL lo garantiza con campos únicos y transacciones.','Supabase te da un panel tipo hoja de cálculo para ver cada venta sin programar.','Su plan gratuito alcanza para empezar y trae respaldos.','Si un día quieres cuentas de cliente, Supabase ya trae usuarios incluidos.'],
+ concl:'La base de datos es la memoria y el registro contable de la tienda. PostgreSQL en Supabase evita duplicados por diseño, te deja ver tus ventas en un panel y es gratis al inicio. Neon es igual de sólido pero más básico; MongoDB y SQLite no encajan con datos tan relacionados.'},
+
+{id:'files',n:'Almacenamiento de archivos',short:'Archivos',rec:'r2',
+ what:'Es el almacén de los .zip de tus plugins. Debe ser privado: nadie descarga nada sin un permiso que tu servidor genera después de un pago confirmado. Separarlo del servidor hace que las descargas sean rápidas y que tu web no se ponga lenta.',
+ concepts:[['Bucket','Una carpeta en la nube donde guardas archivos.'],['Bucket privado','Nadie puede leer sus archivos sin permiso.'],['Enlace firmado','Dirección temporal que da permiso para un archivo durante unos minutos.'],['Egreso','Tráfico de salida: lo que algunos proveedores cobran cada vez que alguien descarga.'],['CDN','Red de servidores en el mundo que entrega archivos desde el más cercano.']],
+ how:['Subes cada versión del plugin al bucket privado.','Tras el pago, el servidor crea un token de descarga en la base de datos.','Cuando el cliente abre el enlace del correo, el servidor revisa el token y crea un enlace firmado de pocos minutos.','El cliente descarga directo del almacenamiento, rápido y sin cargar tu servidor.'],
+ cols:['Gratis incluido','Costo por descarga','Enlaces firmados','Privado por defecto','Dificultad'],
+ opts:[
+ {id:'r2',n:'Cloudflare R2',sn:'R2',row:['10 GB','Gratis','Sí','Sí','Media'],
+  si:['Las descargas no se cobran','Compatible con las herramientas de Amazon S3'],no:['Una cuenta más'],ideal:'Esperas muchas descargas o archivos pesados.'},
+ {id:'s3',n:'Amazon S3',sn:'S3',row:['Prueba gratuita limitada','Se paga cada GB','Sí','Sí','Alta'],
+  si:['El estándar del sector'],no:['Cobra cada descarga','Panel de AWS complejo'],ideal:'Ya usas AWS.'},
+ {id:'sbs',n:'Supabase Storage',sn:'Supabase',row:['≈ 1 GB','Incluido hasta un límite','Sí','Configurable','Baja'],
+  si:['Mismo proveedor que la base de datos'],no:['Poco espacio y transferencia en el plan gratuito'],ideal:'Quieres el menor número de cuentas.'},
+ {id:'disk',n:'Carpeta en tu servidor',sn:'Disco',row:['Lo que tenga tu VPS','Incluido','Hay que programarlo','Depende de ti','Media'],
+  si:['Sin servicios extra'],no:['No funciona en hosting serverless','Un error puede dejar los archivos públicos'],ideal:'Solo con un VPS propio y respaldos.'}],
+ recWhy:['Lo que más se mueve en tu tienda son archivos: R2 no cobra por descarga, así tu factura no crece con cada venta.','Los archivos son privados por defecto y se entregan con enlaces firmados que caducan.','Usa el mismo estándar que Amazon S3, así que hay librerías y ejemplos para todo.','10 GB gratis alcanzan para muchas versiones de muchos plugins.'],
+ concl:'El almacenamiento guarda tus plugins bajo llave. Cloudflare R2 los mantiene privados, los entrega con enlaces que caducan y no cobra por descarga. Supabase Storage sirve si quieres una cuenta menos, pero se queda corto pronto; S3 cobra cada descarga; y una carpeta en el servidor no funciona con el hosting elegido.'},
+
+{id:'mail',n:'Correo de entrega',short:'Correo',rec:'resend',
+ what:'Es el servicio que envía el enlace de descarga al correo que el cliente escribió. Parece simple, pero un correo enviado desde tu propio servidor casi siempre termina en spam. Estos servicios tienen la reputación y la configuración para llegar a la bandeja de entrada.',
+ concepts:[['Correo transaccional','El que se envía por una acción del cliente: compra, descarga, recuperación. No es publicidad.'],['SPF, DKIM y DMARC','Registros en tu dominio que prueban que el correo es tuyo; sin ellos vas a spam.'],['Dominio verificado','Envías desde ventas@tutienda.com y no desde una dirección genérica.'],['Rebote','Correo que no se pudo entregar, por ejemplo por un correo mal escrito.'],['Plantilla','Diseño del correo que se rellena con los datos de cada compra.']],
+ how:['Verificas tu dominio agregando registros DNS.','El webhook, tras confirmar el pago, llama a la API de correo con el enlace.','El cliente recibe agradecimiento, resumen y botón de descarga.','La base de datos registra que el correo salió.'],
+ cols:['Plan gratuito','Facilidad','Llegada a bandeja','Ideal para'],
+ opts:[
+ {id:'resend',n:'Resend',sn:'Resend',row:['≈ 3.000 correos/mes','Muy alta','Buena','Apps en Next.js'],
+  si:['Pocas líneas de código','Guía paso a paso para verificar tu dominio'],no:['Servicio más joven'],ideal:'Quieres el menor código posible.'},
+ {id:'postmark',n:'Postmark',sn:'Postmark',row:['Solo prueba','Alta','Excelente','Correos críticos'],
+  si:['Reputación excelente en transaccionales'],no:['Sin plan gratuito permanente'],ideal:'Cada correo perdido es un reclamo.'},
+ {id:'ses',n:'Amazon SES',sn:'SES',row:['Céntimos por cada mil','Baja','Buena','Gran volumen'],
+  si:['El más barato a escala'],no:['Configuración compleja; empiezas en modo restringido'],ideal:'Miles de correos al día.'},
+ {id:'brevo',n:'Brevo o SendGrid',sn:'Brevo',row:['≈ 300 correos/día','Alta','Media','Marketing y transaccional'],
+  si:['También sirve para boletines'],no:['Mezclar publicidad y entregas empeora la llegada a bandeja'],ideal:'También quieres enviar boletines.'}],
+ recWhy:['El correo es el momento en que el cliente recibe lo que pagó: tiene que llegar.','Resend se usa en pocas líneas desde la ruta del webhook.','Su guía para verificar el dominio evita el spam desde el primer día.','El plan gratuito cubre miles de ventas al mes; si creces, cambiar a SES o Postmark no toca el resto del flujo.'],
+ concl:'El correo entrega el producto. Resend es el más simple de integrar con Next.js, gratis para empezar y con la verificación de dominio bien guiada. Postmark es mejor si cada correo es crítico y puedes pagarlo; SES conviene solo con gran volumen.'},
+
+{id:'host',n:'Hosting',short:'Hosting',rec:'vercel',
+ what:'Es la computadora en internet donde vive tu web y tu servidor, encendida las 24 horas, con tu dominio y HTTPS. Las pasarelas solo envían webhooks a direcciones HTTPS públicas: sin hosting no hay confirmación de pago.',
+ concepts:[['Dominio','Tu dirección, como tutienda.com; se compra aparte por unos 10–15 USD al año.'],['HTTPS','Conexión cifrada (el candado del navegador); obligatoria para pagos y webhooks.'],['Despliegue','Publicar una nueva versión de tu web.'],['Serverless o servidor fijo','Pagar solo cuando hay visitas, o tener una máquina encendida siempre.'],['Entorno de prueba','Copia de la web con cada cambio, para probar pagos antes de publicarlos.']],
+ how:['Subes tu código a GitHub.','El hosting lo detecta y publica la web solo.','Configuras tu dominio y las claves secretas en su panel.','Registras https://tudominio.com/api/webhook en la pasarela.'],
+ cols:['Precio para una tienda','Facilidad','HTTPS automático','Encaje con Next.js','Mantenimiento'],
+ opts:[
+ {id:'vercel',n:'Vercel',sn:'Vercel',row:['Gratis al desarrollar; ≈ 20 USD/mes (Pro) al vender','Muy alta','Sí','Perfecto','Ninguno'],
+  si:['Creadores de Next.js: publicas con un git push','Una dirección de prueba por cada cambio'],no:['El plan gratuito no permite uso comercial','Funciones con tiempo límite'],ideal:'Usas Next.js y no quieres administrar servidores.'},
+ {id:'railway',n:'Railway',sn:'Railway',row:['≈ 5 USD/mes + uso','Alta','Sí','Bueno','Bajo'],
+  si:['Corre cualquier servidor','Barato'],no:['Menos afinado para Next.js'],ideal:'Quieres gastar lo mínimo.'},
+ {id:'netlify',n:'Netlify',sn:'Netlify',row:['Gratis con límites; luego pago','Alta','Sí','Bueno','Ninguno'],
+  si:['Buen plan gratuito'],no:['Soporte de Next.js algo por detrás de Vercel'],ideal:'Webs con Astro o estáticas.'},
+ {id:'vps',n:'Servidor propio (VPS)',sn:'VPS',row:['≈ 5 USD/mes','Baja','Lo configuras tú','Bueno','Alto'],
+  si:['Control total y precio fijo'],no:['Tú instalas, aseguras y respaldas todo'],ideal:'Sabes administrar Linux.'}],
+ recWhy:['Con Next.js, Vercel es el camino con menos trabajo: subes el código y queda publicado con HTTPS.','Cada cambio tiene su dirección de prueba: puedes probar pagos de Mercado Pago sin tocar la tienda real.','No hay servidor que actualizar ni reiniciar.','Mientras desarrollas es gratis; pasas a Pro solo cuando empiezas a vender.'],
+ concl:'El hosting mantiene la tienda encendida y con HTTPS, condición para recibir webhooks. Vercel es el más sencillo con Next.js: gratis mientras construyes y unos 20 USD al mes cuando vendes, porque una tienda es uso comercial. Si el presupuesto aprieta, Railway corre el mismo proyecto por menos.'}];
+const RB=Object.fromEntries(RUBROS.map(r=>[r.id,r]));
+
+const DEF={nodes:[
+ {id:'n1',type:'start',lane:'cliente',t:'Entra a la tienda',d:'Llega desde Google, redes sociales o un enlace.'},
+ {id:'n2',type:'step',lane:'web',t:'Catálogo de plugins',d:'Lista con nombre, imagen, precio y descripción de cada plugin.'},
+ {id:'n3',type:'step',lane:'cliente',t:'Elige plugin y escribe su correo',d:'Formulario corto: correo, nombre y país. El correo se valida antes de seguir.'},
+ {id:'n4',type:'step',lane:'api',t:'Crear pedido y sesión de pago',d:'El servidor lee el precio de la base de datos (nunca del navegador) y pide a la pasarela una sesión de pago con el id del pedido.'},
+ {id:'n5',type:'step',lane:'db',t:'Pedido pendiente',d:'Se guarda plugin, precio, correo, país, pasarela elegida, id del pago y estado = pendiente.'},
+ {id:'n6',type:'step',lane:'pay',t:'Página de pago segura',d:'El cliente elige Mercado Pago o PayPal y paga en su página. Tu web nunca ve datos de tarjeta.'},
+ {id:'n7',type:'decision',lane:'pay',t:'¿Pago aprobado?',d:'Decide la pasarela. Tu servidor se entera por el webhook.'},
+ {id:'n8',type:'step',lane:'api',t:'Webhook: verificar el pago',d:'Comprueba la firma del aviso, que monto y moneda coinciden, y que este evento no se procesó antes.'},
+ {id:'n13',type:'step',lane:'web',t:'Gracias: revisa tu correo',d:'Página informativa. No entrega nada: la entrega depende solo del webhook.'},
+ {id:'n14',type:'step',lane:'cliente',t:'Pago rechazado',d:'Ve el motivo y puede intentarlo con otro medio de pago.'},
+ {id:'n9',type:'step',lane:'db',t:'Pedido pagado',d:'Estado = pagado. El id del evento se guarda como único: un aviso repetido no entrega dos veces.'},
+ {id:'n10',type:'step',lane:'files',t:'Enlace de descarga temporal',d:'Enlace firmado al archivo privado. Caduca en 48 horas o tras 5 descargas.'},
+ {id:'n11',type:'step',lane:'mail',t:'Correo con el plugin',d:'Se envía al correo del formulario: gracias, resumen de la compra y botón de descarga.'},
+ {id:'n12',type:'step',lane:'cliente',t:'Descarga el plugin',d:'Abre el correo y descarga el .zip. Si el enlace caducó, pide uno nuevo con su correo.'}],
+ edges:[
+ {id:'e1',a:'n1',b:'n2',l:''},{id:'e2',a:'n2',b:'n3',l:''},{id:'e3',a:'n3',b:'n4',l:''},
+ {id:'e4',a:'n4',b:'n5',l:'guarda'},{id:'e5',a:'n4',b:'n6',l:'redirige'},{id:'e6',a:'n6',b:'n7',l:''},
+ {id:'e7',a:'n7',b:'n8',l:'sí: webhook'},{id:'e8',a:'n7',b:'n13',l:'sí: redirige'},{id:'e9',a:'n7',b:'n14',l:'no'},
+ {id:'e10',a:'n14',b:'n6',l:'reintenta'},{id:'e11',a:'n8',b:'n9',l:''},{id:'e12',a:'n9',b:'n10',l:''},
+ {id:'e13',a:'n10',b:'n11',l:''},{id:'e14',a:'n11',b:'n12',l:''}]};
+
+const W=196,H=76;
+let st,V=null,S=null,tab='flow',HU=[],HR=[],pend=null;
+const svg=$('cv'),vp=$('vp'),gE=$('gE'),gN=$('gN'),tmp=$('tmp'),board=$('board'),bwrap=$('bwrap');
+const byId=id=>st.nodes.find(n=>n.id===id);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const opt=r=>{const R=RB[r];if(!R)return null;return R.opts.find(o=>o.id===st.choices[r])||R.opts.find(o=>o.id===R.rec)};
+const snap=()=>JSON.stringify({ver:3,nodes:st.nodes,edges:st.edges,choices:st.choices});
+
+function norm(x){
+ if(!x||!Array.isArray(x.nodes)||!Array.isArray(x.edges))return null;
+ const nodes=x.nodes.filter(n=>n&&n.id).map(n=>({id:String(n.id),type:['start','step','decision'].includes(n.type)?n.type:'step',lane:LI[n.lane]!==undefined?n.lane:'api',t:String(n.t??'Paso'),d:String(n.d??''),x:+n.x||0,y:+n.y||0}));
+ const ids=new Set(nodes.map(n=>n.id));
+ const edges=x.edges.filter(e=>e&&ids.has(String(e.a))&&ids.has(String(e.b))&&e.a!==e.b).map(e=>({id:String(e.id||uid('e')),a:String(e.a),b:String(e.b),l:String(e.l??'')}));
+ const choices={};RUBROS.forEach(r=>{const c=x.choices&&x.choices[r.id];choices[r.id]=r.opts.some(o=>o.id===c)?c:r.rec});
+ if(!x.ver&&choices.pay==='stripe')choices.pay='mppp';
+ if((x.ver||0)<3){if(choices.pay==='mp')choices.pay='mppp';const up={n3:['Formulario corto: correo obligatorio y nombre. El correo se valida antes de seguir.'],n5:['Se guarda plugin, precio, correo, id de la sesión de pago y estado = pendiente.'],n6:['El cliente paga en la página de la pasarela. Tu web nunca ve datos de tarjeta.']};const df=Object.fromEntries(DEF.nodes.map(m=>[m.id,m.d]));nodes.forEach(m=>{if(up[m.id]&&up[m.id].includes(m.d))m.d=df[m.id]})}
+ const d={nodes,edges,choices};
+ if(nodes.length&&nodes.every(n=>!n.x&&!n.y))layout(d);
+ return d}
+function fresh(){return norm(JSON.parse(JSON.stringify(DEF)))}
+
+function ranks(d){
+ const out={},inc={};d.nodes.forEach(n=>{out[n.id]=[];inc[n.id]=0});
+ const es=d.edges.filter(e=>out[e.a]&&out[e.b]);
+ es.forEach(e=>{out[e.a].push(e);inc[e.b]++});
+ const col={},back=new Set();
+ const dfs=u=>{col[u]=1;for(const e of out[u]){if(col[e.b]===1)back.add(e.id);else if(!col[e.b])dfs(e.b)}col[u]=2};
+ d.nodes.filter(n=>!inc[n.id]).forEach(n=>{if(!col[n.id])dfs(n.id)});
+ d.nodes.forEach(n=>{if(!col[n.id])dfs(n.id)});
+ const deg={},r={};d.nodes.forEach(n=>{deg[n.id]=0;r[n.id]=0});
+ const fw=es.filter(e=>!back.has(e.id));fw.forEach(e=>deg[e.b]++);
+ const q=d.nodes.filter(n=>!deg[n.id]).map(n=>n.id);
+ while(q.length){const u=q.shift();for(const e of fw)if(e.a===u){r[e.b]=Math.max(r[e.b],r[u]+1);if(!--deg[e.b])q.push(e.b)}}
+ return{r,back}}
+
+function layout(d){
+ const{r}=ranks(d),cnt={},mx={},sl={};
+ d.nodes.forEach(n=>{const k=n.lane+'|'+r[n.id];sl[n.id]=cnt[k]=(cnt[k]??-1)+1;mx[n.lane]=Math.max(mx[n.lane]??0,sl[n.id])});
+ let y=40;const ly={};
+ LANES.forEach(l=>{if(mx[l.id]===undefined)return;ly[l.id]=y;y+=(mx[l.id]+1)*(H+24)+34});
+ d.nodes.forEach(n=>{n.x=40+r[n.id]*250;n.y=ly[n.lane]+sl[n.id]*(H+24)})}
+
+function wrap(t,m){
+ const w=String(t).split(/\s+/),L=[];let c='';
+ for(const x of w){if((c+' '+x).trim().length>m&&c){L.push(c);c=x}else c=(c+' '+x).trim()}
+ if(c)L.push(c);
+ if(L.length>2){L.length=2;L[1]=L[1].slice(0,m-1)+'…'}
+ return L}
+
+function epath(a,b,isBack){
+ const sx=a.x+W,sy=a.y+H/2,tx=b.x,ty=b.y+H/2;
+ if(!isBack&&tx>sx+16){const c=Math.max(40,(tx-sx)/2);return{d:`M${sx} ${sy}C${sx+c} ${sy} ${tx-c} ${ty} ${tx} ${ty}`,x:(sx+tx)/2,y:(sy+ty)/2}}
+ const ly=Math.max(a.y,b.y)+H+40;
+ return{d:`M${sx} ${sy}C${sx+70} ${sy} ${sx+70} ${ly} ${sx} ${ly}L${tx} ${ly}C${tx-70} ${ly} ${tx-70} ${ty} ${tx} ${ty}`,x:(sx+tx)/2,y:ly}}
+
+function nodeSvg(n){
+ const l=LANES[LI[n.lane]],sel=S&&S.k==='n'&&S.id===n.id,o=opt(n.lane),dec=n.type==='decision';
+ const sh=dec?`<polygon points="18,0 ${W-18},0 ${W},${H/2} ${W-18},${H} 18,${H} 0,${H/2}"/>`:`<rect width="${W}" height="${H}" rx="${n.type==='start'?H/2:10}"/>`;
+ const px=dec?22:n.type==='start'?20:12;
+ return `<g class="node${sel?' sel':''}" data-n="${esc(n.id)}" transform="translate(${n.x} ${n.y})" style="--c:${l.c}">
+<g class="shd" transform="translate(4 5)">${sh}</g><g class="sh">${sh}</g>
+<g class="ic" transform="translate(${px} 9) scale(.68)">${ICON[l.id]}</g>
+<text class="lb" x="${px+22}" y="22">${esc(l.n+(o?' · '+o.sn:''))}</text>
+${wrap(n.t,dec?20:23).map((s,i)=>`<text class="tt" x="${px}" y="${45+i*18}">${esc(s)}</text>`).join('')}
+<circle class="port" data-port="${esc(n.id)}" cx="${W}" cy="${H/2}" r="9"/></g>`}
+
+function renderFlow(){
+ if(!V)V={x:20,y:20,k:1};
+ vp.setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);
+ const{back}=ranks(st);
+ gE.innerHTML=st.edges.map(e=>{const a=byId(e.a),b=byId(e.b);if(!a||!b)return'';
+  const bk=back.has(e.id),p=epath(a,b,bk),sel=S&&S.k==='e'&&S.id===e.id;
+  return `<g class="edge${sel?' sel':''}${bk?' bk':''}" data-e="${esc(e.id)}"><path class="hit" d="${p.d}"/><path class="ln" d="${p.d}" marker-end="url(#${sel?'ar2':bk?'ar3':'ar'})"/>${e.l?`<text class="el" x="${p.x}" y="${p.y-6}">${esc(e.l)}</text>`:''}</g>`}).join('');
+ gN.innerHTML=st.nodes.map(nodeSvg).join('')}
+
+function order(r){
+ const s=[...st.nodes].sort((a,b)=>r[a.id]-r[b.id]||LI[a.lane]-LI[b.lane]);
+ return Object.fromEntries(s.map((n,i)=>[n.id,i+1]))}
+
+function renderBoard(){
+ const{r}=ranks(st),R=Math.max(0,...st.nodes.map(n=>r[n.id]))+1,num=order(r);
+ let h='<div class="bh"></div>'+Array.from({length:R},(_,i)=>`<div class="bh">Momento ${i+1}</div>`).join('');
+ LANES.forEach(l=>{const o=opt(l.id);
+  h+=`<div class="lh" style="--c:${l.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[l.id]}</svg><b>${l.n}</b>${o?`<small>${esc(o.n)}</small>`:''}</div>`;
+  for(let i=0;i<R;i++){
+   const ns=st.nodes.filter(n=>n.lane===l.id&&r[n.id]===i);
+   h+=`<div class="cell" data-lane="${l.id}" style="--c:${l.c}">${ns.map(n=>{const sel=S&&S.k==='n'&&S.id===n.id;
+    return `<div class="card${sel?' sel':''}${n.type==='decision'?' dec':''}" draggable="true" tabindex="0" data-n="${esc(n.id)}"><div class="ch"><span class="num">${num[n.id]}</span>${n.type==='decision'?'<span class="tag">Decisión</span>':n.type==='start'?'<span class="tag">Inicio</span>':''}</div><h4>${esc(n.t)}</h4><p>${esc(n.d)}</p><div class="acts"><button type="button" data-act="after">+ Paso después</button><button type="button" data-act="del" class="danger">Quitar</button></div></div>`}).join('')}</div>`}});
+ board.style.gridTemplateColumns=`150px repeat(${R},250px)`;
+ board.innerHTML=`<svg class="links" id="links" aria-hidden="true"></svg>`+h;
+ requestAnimationFrame(drawLinks)}
+
+function drawLinks(){
+ const sv=$('links');if(!sv||tab!=='board')return;
+ const b=board.getBoundingClientRect(),{back}=ranks(st);
+ const box=id=>{const el=board.querySelector(`.card[data-n="${CSS.escape(id)}"]`);if(!el)return null;const r=el.getBoundingClientRect();return{l:r.left-b.left,r:r.right-b.left,t:r.top-b.top,b:r.bottom-b.top}};
+ sv.setAttribute('width',b.width);sv.setAttribute('height',b.height);sv.setAttribute('viewBox',`0 0 ${b.width} ${b.height}`);
+ sv.innerHTML='<defs><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="lb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--brown)"/></marker></defs>'+
+ st.edges.map(e=>{const A=box(e.a),B=box(e.b);if(!A||!B)return'';let d,x,y;const bk=back.has(e.id);
+  if(!bk&&B.l>A.r){const sx=A.r,sy=(A.t+A.b)/2,tx=B.l,ty=(B.t+B.b)/2,c=Math.max(24,(tx-sx)/2);d=`M${sx} ${sy}C${sx+c} ${sy} ${tx-c} ${ty} ${tx} ${ty}`;x=(sx+tx)/2;y=(sy+ty)/2-6}
+  else{const ax=(A.l+A.r)/2,bx=(B.l+B.r)/2,yy=Math.max(A.b,B.b)+18;d=`M${ax} ${A.b}L${ax} ${yy}L${bx} ${yy}L${bx} ${B.b+2}`;x=(ax+bx)/2;y=yy-6}
+  return `<path class="${bk?'bk':''}" d="${d}" marker-end="url(#${bk?'lb':'la'})"/>${e.l?`<text x="${x}" y="${y}">${esc(e.l)}</text>`:''}`}).join('')}
+
+function renderInspector(){
+ const n=S&&S.k==='n'&&byId(S.id),e=S&&S.k==='e'&&st.edges.find(x=>x.id===S.id);
+ if(S&&!n&&!e)S=null;
+ $('i-empty').hidden=!!(n||e);$('i-node').hidden=!n;$('i-edge').hidden=!e;
+ const{r}=ranks(st);
+ $('s-n').textContent=st.nodes.length;$('s-e').textContent=st.edges.length;$('s-m').textContent=st.nodes.length?Math.max(...st.nodes.map(x=>r[x.id]))+1:0;
+ if(n){
+  if(document.activeElement!==$('f-title'))$('f-title').value=n.t;
+  if(document.activeElement!==$('f-detail'))$('f-detail').value=n.d;
+  $('f-lane').value=n.lane;$('f-type').value=n.type;
+  const outs=st.edges.filter(x=>x.a===n.id);
+  $('f-out').innerHTML=outs.length?outs.map(x=>`<li><span>→ ${esc(byId(x.b)?.t)}${x.l?` <i class="muted">(${esc(x.l)})</i>`:''}</span><button type="button" data-rm="${esc(x.id)}" aria-label="Quitar conexión">×</button></li>`).join(''):'<li class="muted">Sin conexiones de salida</li>';
+  $('f-link').innerHTML='<option value="">Elige un paso…</option>'+st.nodes.filter(m=>m.id!==n.id&&!outs.some(x=>x.b===m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.t)}</option>`).join('')}
+ if(e){if(document.activeElement!==$('f-elabel'))$('f-elabel').value=e.l;$('f-eft').textContent=`${byId(e.a)?.t} → ${byId(e.b)?.t}`}}
+
+function renderStack(){
+ $('stack').innerHTML=RUBROS.map(r=>`<a class="chip" href="#r-${r.id}"><span>${r.short}</span><b>${esc(opt(r.id).sn)}</b></a>`).join('')}
+
+function renderTech(){
+ $('rubros').innerHTML=RUBROS.map((r,ri)=>{const ch=opt(r.id),rec=r.opts.find(o=>o.id===r.rec);
+  return `<article class="rubro" id="r-${r.id}"><header><span class="rn">Rubro ${ri+1} de ${RUBROS.length}</span><h3>${r.n}</h3></header>
+<div class="part"><h4>1. Qué es y para qué sirve</h4><p class="what">${r.what}</p>
+<div class="two"><div><h5>Conceptos clave</h5><dl>${r.concepts.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div>
+<div><h5>Cómo lo usará tu tienda</h5><ol class="steps">${r.how.map(x=>`<li>${x}</li>`).join('')}</ol></div></div></div>
+<div class="part"><h4>2. Opciones y comparativa</h4>
+<div class="scroll"><table class="cmp stack"><thead><tr><th>Opción</th>${r.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${r.opts.map(o=>`<tr class="${o.id===r.rec?'isrec':''}"><td><b>${o.n}</b>${o.id===r.rec?' <span class="rec">Recomendada</span>':''}</td>${o.row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="opts">${r.opts.map(o=>{const on=o.id===ch.id;
+   return `<section class="opt${on?' on':''}"><h5 class="on1">${o.n}</h5><h6>A favor</h6><ul>${o.si.map(x=>`<li>${x}</li>`).join('')}</ul><h6>En contra</h6><ul class="no">${o.no.map(x=>`<li>${x}</li>`).join('')}</ul>
+<p class="ideal"><b>Conviene si:</b> ${o.ideal}</p><button type="button" class="use" data-r="${r.id}" data-o="${o.id}" aria-pressed="${on}">${on?'En el plano':'Usar en el plano'}</button></section>`}).join('')}</div></div>
+<div class="part recb"><h4>3. Recomendación: ${rec.n}</h4><ul>${r.recWhy.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="part concl"><h4>4. Conclusión</h4><p>${r.concl}</p>${ch.id!==r.rec?`<p class="alt">En el plano elegiste ${ch.n}; el flujo no cambia, solo esta pieza.</p>`:''}</div></article>`}).join('');
+ $('sum').innerHTML=RUBROS.map(r=>{const o=opt(r.id);return `<tr><td><a href="#r-${r.id}">${r.n}</a></td><td><b>${o.n}</b></td><td>${o.id===r.rec?r.recWhy[0]:o.ideal}</td></tr>`}).join('')}
+
+function save(){try{localStorage.setItem('plano-plugins-v1',snap())}catch(_){}
+ $('b-undo').disabled=!HU.length;$('b-redo').disabled=!HR.length}
+function all(){renderFlow();renderBoard();renderInspector();renderStack();renderTech();save()}
+function push(s){HU.push(s||snap());if(HU.length>100)HU.shift();HR.length=0}
+function restore(s){st=norm(JSON.parse(s));all()}
+function undo(){if(!HU.length)return;HR.push(snap());restore(HU.pop())}
+function redo(){if(!HR.length)return;HU.push(snap());restore(HR.pop())}
+function select(k,id){S=k?{k,id}:null;renderFlow();renderBoard();renderInspector()}
+
+function center(){const r=svg.getBoundingClientRect();return{x:((r.width||600)/2-V.x)/V.k-W/2,y:((r.height||400)/2-V.y)/V.k-H/2}}
+function addNode(type){push();const c=center(),s=S&&S.k==='n'&&byId(S.id);
+ const n={id:uid('n'),type,lane:s?s.lane:'api',t:type==='decision'?'¿Nueva pregunta?':'Nuevo paso',d:'',x:Math.round(c.x),y:Math.round(c.y)};
+ st.nodes.push(n);S={k:'n',id:n.id};all();$('f-title').focus();$('f-title').select()}
+function insertAfter(id){const u=byId(id);if(!u)return;push();
+ st.nodes.forEach(m=>{if(m.x>u.x+20)m.x+=250});
+ const v={id:uid('n'),type:'step',lane:u.lane,t:'Nuevo paso',d:'',x:u.x+250,y:u.y};
+ st.edges.forEach(e=>{if(e.a===u.id)e.a=v.id});
+ st.nodes.push(v);st.edges.push({id:uid('e'),a:u.id,b:v.id,l:''});S={k:'n',id:v.id};all();$('f-title').focus();$('f-title').select()}
+function delNode(id){if(!byId(id))return;push();
+ const ins=st.edges.filter(e=>e.b===id&&e.a!==id),outs=st.edges.filter(e=>e.a===id&&e.b!==id);
+ st.edges=st.edges.filter(e=>e.a!==id&&e.b!==id);
+ ins.forEach(p=>outs.forEach(s=>{if(p.a!==s.b&&!st.edges.some(e=>e.a===p.a&&e.b===s.b))st.edges.push({id:uid('e'),a:p.a,b:s.b,l:p.l||s.l})}));
+ st.nodes=st.nodes.filter(n=>n.id!==id);S=null;all()}
+function delEdge(id){push();st.edges=st.edges.filter(e=>e.id!==id);if(S&&S.id===id)S=null;all()}
+function link(a,b){if(a===b||st.edges.some(e=>e.a===a&&e.b===b))return false;push();const e={id:uid('e'),a,b,l:''};st.edges.push(e);return e}
+
+function fit(){const r=svg.getBoundingClientRect();if(!r.width||!st.nodes.length){V=V||{x:20,y:20,k:1};return}
+ const xs=st.nodes.map(n=>n.x),ys=st.nodes.map(n=>n.y),x0=Math.min(...xs)-20,y0=Math.min(...ys)-20,x1=Math.max(...xs)+W+30,y1=Math.max(...ys)+H+70;
+ const k=Math.min(1,Math.max(.42,Math.min(r.width/(x1-x0),r.height/(y1-y0))));
+ V={k,x:(r.width-(x1-x0)*k)/2-x0*k,y:(r.height-(y1-y0)*k)/2-y0*k};
+ if((x1-x0)*k>r.width)V.x=12-x0*k;if((y1-y0)*k>r.height)V.y=12-y0*k;renderFlow()}
+function zoomAt(cx,cy,f){const k=Math.min(2,Math.max(.25,V.k*f));V.x=cx-(cx-V.x)*k/V.k;V.y=cy-(cy-V.y)*k/V.k;V.k=k;renderFlow()}
+
+function setTab(t){tab=t==='board'?'board':'flow';
+ $('t-flow').setAttribute('aria-selected',tab==='flow');$('t-board').setAttribute('aria-selected',tab==='board');
+ svg.style.display=tab==='flow'?'':'none';bwrap.hidden=tab!=='board';
+ document.querySelector('.zoom').style.display=$('hint').style.display=tab==='flow'?'':'none';
+ $('b-auto').hidden=tab!=='flow';
+ const h=tab==='board'?'#recorrido':'#diagrama';if(location.hash!==h)history.replaceState(null,'',h);
+ if(tab==='board')renderBoard();else if(!V||V.fresh){fit()}else renderFlow()}
+
+// ---- diagrama: punteros
+let dr=null;
+const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left-V.x)/V.k,y:(e.clientY-r.top-V.y)/V.k}};
+svg.addEventListener('pointerdown',e=>{
+ if(e.button>0)return;const p=pt(e),port=e.target.closest('[data-port]'),nd=e.target.closest('[data-n]'),ed=e.target.closest('[data-e]');
+ if(port){dr={m:'link',a:port.dataset.port};svg.setPointerCapture(e.pointerId);drawTmp(p);return}
+ if(nd){const n=byId(nd.dataset.n);dr={m:'node',n,ox:p.x-n.x,oy:p.y-n.y,sx:e.clientX,sy:e.clientY,mv:false,s:snap()};svg.setPointerCapture(e.pointerId);return}
+ if(ed){dr=null;select('e',ed.dataset.e);return}
+ dr={m:'pan',sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y,mv:false};svg.setPointerCapture(e.pointerId)});
+function drawTmp(p){const a=byId(dr.a);tmp.setAttribute('d',`M${a.x+W} ${a.y+H/2}C${a.x+W+60} ${a.y+H/2} ${p.x-60} ${p.y} ${p.x} ${p.y}`)}
+svg.addEventListener('pointermove',e=>{if(!dr)return;
+ if(dr.m==='node'){if(!dr.mv&&Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy)<4)return;dr.mv=true;const p=pt(e);dr.n.x=Math.round((p.x-dr.ox)/10)*10;dr.n.y=Math.round((p.y-dr.oy)/10)*10;renderFlow()}
+ else if(dr.m==='link')drawTmp(pt(e));
+ else{const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(Math.hypot(dx,dy)>3)dr.mv=true;V.x=dr.vx+dx;V.y=dr.vy+dy;renderFlow()}});
+svg.addEventListener('pointerup',e=>{if(!dr)return;const d=dr;dr=null;
+ if(d.m==='node'){if(d.mv){HU.push(d.s);HR.length=0;save()}else select('n',d.n.id)}
+ else if(d.m==='link'){tmp.setAttribute('d','');const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('[data-n]');
+  if(t&&t.dataset.n!==d.a){const ne=link(d.a,t.dataset.n);if(ne){S={k:'e',id:ne.id};all()}}}
+ else if(!d.mv)select(null)});
+svg.addEventListener('pointercancel',()=>{dr=null;tmp.setAttribute('d','')});
+svg.addEventListener('dblclick',e=>{const nd=e.target.closest('[data-n]');if(nd){select('n',nd.dataset.n);$('f-title').focus();$('f-title').select()}});
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.12:1/1.12)},{passive:false});
+$('z-in').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1.2)};
+$('z-out').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1/1.2)};
+$('z-fit').onclick=fit;
+
+// ---- recorrido: tarjetas
+board.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.n,a=e.target.closest('[data-act]');
+ if(a){a.dataset.act==='after'?insertAfter(id):delNode(id);return}
+ if(!(S&&S.id===id))select('n',id)});
+board.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&e.key==='Enter'&&e.target===c)select('n',c.dataset.n)});
+let dragId=null;
+board.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.n;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+board.addEventListener('dragover',e=>{const c=e.target.closest('.cell');if(!c||!dragId)return;e.preventDefault();board.querySelectorAll('.cell.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+board.addEventListener('dragleave',e=>{const c=e.target.closest('.cell');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+board.addEventListener('drop',e=>{const c=e.target.closest('.cell');if(!c||!dragId)return;e.preventDefault();const n=byId(dragId);dragId=null;
+ if(n&&n.lane!==c.dataset.lane){push();n.lane=c.dataset.lane;S={k:'n',id:n.id};all()}else renderBoard()});
+board.addEventListener('dragend',()=>{dragId=null;board.querySelectorAll('.cell.over').forEach(x=>x.classList.remove('over'))});
+const bro=new ResizeObserver(()=>drawLinks());bro.observe(board);
+
+// ---- inspector
+$('f-lane').innerHTML=LANES.map(l=>`<option value="${l.id}">${l.n}</option>`).join('');
+const insp=document.querySelector('.insp');
+insp.addEventListener('focusout',()=>{pend=null});
+const once=()=>{if(pend!==false){push();pend=false}};
+$('f-title').addEventListener('input',e=>{const n=S&&byId(S.id);if(!n)return;once();n.t=e.target.value;renderFlow();renderBoard();save()});
+$('f-detail').addEventListener('input',e=>{const n=S&&byId(S.id);if(!n)return;once();n.d=e.target.value;renderBoard();save()});
+$('f-elabel').addEventListener('input',e=>{const x=S&&st.edges.find(y=>y.id===S.id);if(!x)return;once();x.l=e.target.value;renderFlow();renderBoard();save()});
+$('f-lane').addEventListener('change',e=>{const n=byId(S.id);push();n.lane=e.target.value;all()});
+$('f-type').addEventListener('change',e=>{const n=byId(S.id);push();n.type=e.target.value;all()});
+$('f-link').addEventListener('change',e=>{if(!e.target.value)return;if(link(S.id,e.target.value))all()});
+$('f-out').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)delEdge(b.dataset.rm)});
+$('b-after').onclick=()=>insertAfter(S.id);
+$('b-del').onclick=()=>delNode(S.id);
+$('b-edel').onclick=()=>delEdge(S.id);
+$('b-flip').onclick=()=>{const x=st.edges.find(y=>y.id===S.id);if(!x)return;push();[x.a,x.b]=[x.b,x.a];all()};
+
+// ---- barra
+$('t-flow').onclick=()=>setTab('flow');$('t-board').onclick=()=>setTab('board');
+$('b-step').onclick=()=>addNode('step');$('b-dec').onclick=()=>addNode('decision');
+$('b-auto').onclick=()=>{push();layout(st);all();fit()};
+$('b-undo').onclick=undo;$('b-redo').onclick=redo;
+$('b-reset').onclick=()=>{push();st=fresh();S=null;all();if(tab==='flow')fit()};
+const dlg=$('dlg');
+$('b-json').onclick=()=>{$('f-json').value=JSON.stringify(JSON.parse(snap()),null,1);$('msg').textContent='';dlg.showModal()};
+$('b-close').onclick=()=>dlg.close();
+$('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('f-json').value);$('msg').textContent='Copiado'}catch(_){$('f-json').select();$('msg').textContent='Selecciona y copia con Ctrl+C'}};
+$('b-load').onclick=()=>{try{const d=norm(JSON.parse($('f-json').value));if(!d)throw 0;push();st=d;S=null;all();if(tab==='flow')fit();dlg.close()}catch(_){$('msg').textContent='Ese texto no es un plano válido'}};
+$('rubros').addEventListener('click',e=>{const b=e.target.closest('.use');if(!b||st.choices[b.dataset.r]===b.dataset.o)return;push();st.choices[b.dataset.r]=b.dataset.o;all()});
+
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea,select,dialog'))return;
+ const m=e.ctrlKey||e.metaKey;
+ if(m&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if(m&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
+ if((e.key==='Delete'||e.key==='Backspace')&&S){e.preventDefault();S.k==='n'?delNode(S.id):delEdge(S.id)}
+ if(e.key==='Escape'&&S)select(null)});
+addEventListener('hashchange',()=>{if(location.hash==='#recorrido')setTab('board');else if(location.hash==='#diagrama')setTab('flow')});
+const sro=new ResizeObserver(()=>{if(tab==='flow'&&V&&V.fresh)fit()});sro.observe(svg);
+
+function start(d){
+ d=d||{};let saved=null;try{saved=localStorage.getItem('plano-plugins-v1')}catch(_){}
+ st=norm(d.st)||(saved&&(()=>{try{return norm(JSON.parse(saved))}catch(_){return null}})())||fresh();
+ V=d.V&&isFinite(d.V.k)?d.V:{x:20,y:20,k:1,fresh:true};
+ S=null;all();
+ setTab(d.tab||(location.hash==='#recorrido'?'board':'flow'))}
+// tras mover la vista a mano, deja de reajustarse sola
+svg.addEventListener('pointerdown',()=>{if(V)delete V.fresh},true);
+svg.addEventListener('wheel',()=>{if(V)delete V.fresh},{capture:true,passive:true});
+window.claude?.hot?.snapshot?.(()=>({st:JSON.parse(snap()),V,tab}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<style>
+.node{cursor:grab}
+.node .sh>*{fill:var(--land);stroke:var(--c);stroke-width:2}
+.node .shd>*{fill:var(--shadow);stroke:none}
+.node.sel .sh>*{stroke:var(--mag);stroke-width:3.5}
+.node .ic{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.node .lb{fill:var(--c);font-size:12.5px;font-weight:700}
+.node .tt{fill:var(--ink);font-size:14.5px;font-weight:700}
+.node .port{fill:var(--land);stroke:var(--c);stroke-width:2.5;cursor:crosshair}
+.node .port:hover{fill:var(--mag);stroke:var(--mag)}
+.edge .ln{fill:none;stroke:var(--ink);stroke-width:2;opacity:.65}
+.edge.bk .ln{stroke:var(--brown);stroke-dasharray:6 5;opacity:.9}
+.edge.sel .ln{stroke:var(--mag);opacity:1;stroke-width:3}
+.edge .hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+.edge .el{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:5;stroke-linejoin:round;text-anchor:middle}
+</style>
+</body>
+</html>

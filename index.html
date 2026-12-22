@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugins para AutoCAD, Revit y Civil 3D</title>
+<meta name="description" content="Plugins descargables para AutoCAD, Revit y Civil 3D. Paga con Mercado Pago o PayPal y recibe el plugin en tu correo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="site g">
+  <a class="brand" href="#">Tienda<b>Plugins</b></a>
+  <nav aria-label="Principal">
+    <a href="#catalogo">Catálogo</a>
+    <a href="#como">Cómo funciona</a>
+    <a href="#reenviar">Reenviar mi enlace</a>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- Vista: tienda -->
+  <section id="v-tienda">
+    <div class="hero g">
+      <h1>Plugins que ahorran horas en AutoCAD, Revit y Civil 3D</h1>
+      <p>Pagas con Mercado Pago o PayPal y el plugin llega a tu correo apenas se confirma el pago.</p>
+    </div>
+
+    <div class="filtros g" role="toolbar" aria-label="Filtrar catálogo">
+      <div class="seg" id="f-app" role="radiogroup" aria-label="Programa"></div>
+      <input id="f-q" type="search" placeholder="Buscar plugin…" aria-label="Buscar plugin" autocomplete="off">
+    </div>
+
+    <div class="grid g" id="catalogo" aria-live="polite"></div>
+
+    <section class="como g" id="como" aria-labelledby="como-h">
+      <h2 id="como-h">Cómo funciona</h2>
+      <ol class="steps">
+        <li><b>Elige el plugin</b> y escribe tu correo.</li>
+        <li><b>Paga</b> en la página segura de Mercado Pago o PayPal. Nunca vemos los datos de tu tarjeta.</li>
+        <li><b>Recibe el enlace</b> de descarga en tu correo. Vale 48 horas o 5 descargas.</li>
+        <li>¿Se venció? <a href="#reenviar">Pide uno nuevo</a> con el mismo correo.</li>
+      </ol>
+    </section>
+  </section>
+
+  <!-- Vista: detalle + compra -->
+  <section id="v-plugin" hidden></section>
+
+  <!-- Vista: gracias -->
+  <section id="v-gracias" class="msgbox g" hidden>
+    <h1>Gracias por tu compra</h1>
+    <p>Cuando la pasarela confirme el pago te enviaremos el enlace de descarga a <b id="g-mail">tu correo</b>. Suele tardar menos de un minuto.</p>
+    <p class="muted">¿No llega? Revisa la carpeta de spam o <a href="#reenviar">pide que lo reenviemos</a>.</p>
+    <a class="btn" href="#">Volver a la tienda</a>
+  </section>
+
+  <!-- Vista: pago rechazado -->
+  <section id="v-error" class="msgbox g" hidden>
+    <h1>El pago no se completó</h1>
+    <p>No se hizo ningún cobro. Puedes intentarlo de nuevo con otro medio de pago.</p>
+    <a class="btn" id="e-retry" href="#">Intentar de nuevo</a>
+  </section>
+
+  <!-- Vista: reenviar enlace -->
+  <section id="v-reenviar" class="msgbox g" hidden>
+    <h1>Reenviar mi enlace</h1>
+    <p>Escribe el correo con el que compraste y te enviaremos enlaces nuevos para todos tus plugins.</p>
+    <form id="f-reenviar" novalidate>
+      <label for="r-mail">Correo</label>
+      <input id="r-mail" type="email" required autocomplete="email" placeholder="tu@correo.com">
+      <p class="err" id="r-err" role="alert"></p>
+      <button type="submit" class="btn">Reenviar</button>
+    </form>
+    <p class="ok" id="r-ok" role="status"></p>
+  </section>
+
+</main>
+
+<footer class="g">
+  <p>Precios en dólares (USD). El equivalente en soles es referencial.</p>
+  <p class="muted" id="demo-note" hidden>Modo demostración: aún no hay servidor conectado, no se cobra nada.</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
