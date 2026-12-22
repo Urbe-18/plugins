@@ -62,6 +62,21 @@ async function api(ruta, datos) {
   return r.json();
 }
 
+// ---------- Dibujos del catálogo ----------
+// Uno por plugin (según su id). Un plugin sin dibujo propio usa el de su programa.
+const hoja = (x, y, c) => `<g transform="translate(${x} ${y})"><rect class="${c}" width="112" height="78"/><path d="M8 8H104V70H8ZM74 54H104M74 54V70M16 44L30 24H50L62 44ZM16 44H62"/></g>`;
+const capa = (y, c) => `<polygon class="${c}" points="160,${y} 236,${y + 30} 160,${y + 60} 84,${y + 30}"/>`;
+const DIBUJOS = {
+  'cad-capas': capa(76, 'f1') + capa(50, 'f2') + capa(24, 'f3') + '<path d="M122 54L160 39L198 54M160 39V69"/>',
+  'cad-cotas': '<path class="f1" d="M80 114V62H150V38H240V114Z"/><path class="ac" d="M80 132H240M80 126V138M240 126V138M150 20H240M150 14V26M240 14V26M258 38V114M252 38H264M252 114H264"/><text x="160" y="127">8.00</text><text x="195" y="15">4.50</text><text x="284" y="81">3.80</text>',
+  'rvt-planos': hoja(62, 18, 'f2') + hoja(104, 34, 'f1') + hoja(146, 50, 'f1'),
+  'rvt-metrados': '<path class="f1" d="M42 118V46L80 28L118 46V118Z"/><path d="M42 70H118M42 94H118M80 28V118"/><path class="ac" d="M132 74H160M152 66L160 74L152 82"/><path class="f1" d="M176 30H282V118H176Z"/><path class="f3" d="M176 30H282V52H176Z"/><path d="M176 74H282M176 96H282M212 30V118M248 30V118"/>',
+  'c3d-perfiles': '<path class="fina" d="M40 24V112M88 24V112M136 24V112M184 24V112M232 24V112M280 24V112M40 112H280M40 128H280M40 24H280M40 68H280"/><path class="ter" d="M40 92L88 60L136 78L184 44L232 36L280 58"/><path class="ac" d="M40 86L280 42"/>',
+};
+const DE_APP = { 'AutoCAD': 'cad-cotas', 'Revit': 'rvt-planos', 'Civil 3D': 'c3d-perfiles' };
+const claseApp = a => ({ 'AutoCAD': 'cad', 'Revit': 'rvt', 'Civil 3D': 'c3d' }[a] || 'cad');
+const dibujo = p => `<svg class="dib ${claseApp(p.app)}" viewBox="0 0 320 150" aria-hidden="true">${DIBUJOS[p.id] || DIBUJOS[DE_APP[p.app]] || DIBUJOS['cad-capas']}</svg>`;
+
 // ---------- Estado ----------
 const estado = { plugins: [], demo: false, filtroApp: 'Todos', q: '' };
 
@@ -94,13 +109,14 @@ function renderCatalogo() {
   const lista = estado.plugins.filter(p =>
     (estado.filtroApp === 'Todos' || p.app === estado.filtroApp) &&
     (!q || (p.nombre + ' ' + p.resumen + ' ' + p.app).toLowerCase().includes(q)));
-  $('#catalogo').innerHTML = lista.length ? lista.map(p => `
+  $('#lista').innerHTML = lista.length ? lista.map(p => `
     <article class="card">
+      ${dibujo(p)}
       <span class="app">${esc(p.app)}</span>
       <h3><a href="#p/${encodeURIComponent(p.id)}">${esc(p.nombre)}</a></h3>
       <p>${esc(p.resumen)}</p>
       <div class="precio"><b>${usd(p.precio)}</b><span>≈ ${pen(p.precio)}</span></div>
-      <a class="btn" href="#p/${encodeURIComponent(p.id)}">Ver y comprar</a>
+      <a class="btn lleno" href="#p/${encodeURIComponent(p.id)}">Ver y comprar</a>
     </article>`).join('')
     : '<p class="muted">No hay plugins que coincidan con la búsqueda.</p>';
 }
@@ -118,6 +134,7 @@ function renderPlugin(p) {
       <span class="app">${esc(p.app)}</span>
       <h1>${esc(p.nombre)}</h1>
       <p class="lead">${esc(p.resumen)}</p>
+      ${dibujo(p)}
       <ul class="check">${(p.detalle || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <dl class="meta">
         <dt>Versión</dt><dd>${esc(p.version || '—')}</dd>
