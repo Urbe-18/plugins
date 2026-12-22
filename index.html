@@ -26,24 +26,45 @@
   <!-- Vista: tienda -->
   <section id="v-tienda">
     <div class="hero g">
-      <h1>Plugins que ahorran horas en AutoCAD, Revit y Civil 3D</h1>
-      <p>Pagas con Mercado Pago o PayPal y el plugin llega a tu correo apenas se confirma el pago.</p>
+      <div>
+        <h1>Plugins que ahorran horas en AutoCAD, Revit y Civil 3D</h1>
+        <p>Pagas con Mercado Pago o PayPal y el plugin llega a tu correo apenas se confirma el pago.</p>
+        <a class="btn lleno" href="#catalogo">Ver los plugins</a>
+      </div>
+      <svg class="perfil" viewBox="0 70 560 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <path class="malla" d="M60 80V290M160 80V290M260 80V290M360 80V290M460 80V290M60 80H500M60 115H500M60 150H500M60 185H500M60 220H500M60 255H500M60 290H500"/>
+      <polygon class="area" points="60,262.0 160,199.0 260,234.0 360,143.0 460,108.0 460,147.2 360,172.4 260,197.6 160,222.8 60,248.0"/>
+      <polyline class="terreno" points="60,262.0 160,199.0 260,234.0 360,143.0 460,108.0"/>
+      <polyline class="rasante" points="60,248.0 160,222.8 260,197.6 360,172.4 460,147.2"/>
+      <circle class="punto" cx="60" cy="248.0" r="5"/>
+      <circle class="punto" cx="160" cy="222.8" r="5"/>
+      <circle class="punto" cx="260" cy="197.6" r="5"/>
+      <circle class="punto" cx="360" cy="172.4" r="5"/>
+      <circle class="punto" cx="460" cy="147.2" r="5"/>
+      <text class="t-ter" x="452" y="94" text-anchor="end">Terreno</text>
+      <text class="t-ras" x="452" y="181.2" text-anchor="end">Rasante</text>
+      <g class="banda"><path d="M10 306H510M10 338H510M10 370H510M10 402H510"/>
+      <text x="10" y="327">Terr.</text><text x="82" y="327" text-anchor="middle">102.0</text><text x="182" y="327" text-anchor="middle">106.5</text><text x="282" y="327" text-anchor="middle">104.0</text><text x="382" y="327" text-anchor="middle">110.5</text><text x="482" y="327" text-anchor="middle">113.0</text>
+      <text x="10" y="359">Ras.</text><text x="82" y="359" text-anchor="middle">103.0</text><text x="182" y="359" text-anchor="middle">104.8</text><text x="282" y="359" text-anchor="middle">106.6</text><text x="382" y="359" text-anchor="middle">108.4</text><text x="482" y="359" text-anchor="middle">110.2</text>
+      <text x="10" y="391">Prog.</text><text x="82" y="391" text-anchor="middle">0+000</text><text x="182" y="391" text-anchor="middle">0+020</text><text x="282" y="391" text-anchor="middle">0+040</text><text x="382" y="391" text-anchor="middle">0+060</text><text x="482" y="391" text-anchor="middle">0+080</text>
+      </g></svg>
     </div>
 
+    <h2 class="titulo g" id="catalogo">Catálogo</h2>
     <div class="filtros g" role="toolbar" aria-label="Filtrar catálogo">
       <div class="seg" id="f-app" role="radiogroup" aria-label="Programa"></div>
       <input id="f-q" type="search" placeholder="Buscar plugin…" aria-label="Buscar plugin" autocomplete="off">
     </div>
 
-    <div class="grid g" id="catalogo" aria-live="polite"></div>
+    <div class="grid g" id="lista" aria-live="polite"></div>
 
     <section class="como g" id="como" aria-labelledby="como-h">
       <h2 id="como-h">Cómo funciona</h2>
       <ol class="steps">
-        <li><b>Elige el plugin</b> y escribe tu correo.</li>
-        <li><b>Paga</b> en la página segura de Mercado Pago o PayPal. Nunca vemos los datos de tu tarjeta.</li>
-        <li><b>Recibe el enlace</b> de descarga en tu correo. Vale 48 horas o 5 descargas.</li>
-        <li>¿Se venció? <a href="#reenviar">Pide uno nuevo</a> con el mismo correo.</li>
+        <li><div><h3>Elige el plugin</h3><p>Escribe el correo donde quieres recibirlo.</p></div></li>
+        <li><div><h3>Paga seguro</h3><p>En la página de Mercado Pago o PayPal. Nunca vemos los datos de tu tarjeta.</p></div></li>
+        <li><div><h3>Recibe el enlace</h3><p>Llega a tu correo. Vale 48 horas o 5 descargas.</p></div></li>
+        <li><div><h3>¿Se venció?</h3><p><a href="#reenviar">Pide uno nuevo</a> con el mismo correo.</p></div></li>
       </ol>
     </section>
   </section>
@@ -83,7 +104,7 @@
 
 <footer class="g">
   <p>Precios en dólares (USD). El equivalente en soles es referencial.</p>
-  <p class="muted" id="demo-note" hidden>Modo demostración: aún no hay servidor conectado, no se cobra nada.</p>
+  <p class="muted" id="demo-note" hidden>Modo demostración: los plugins son de muestra y no se cobra nada.</p>
 </footer>
 
 <script src="js/app.js"></script>
