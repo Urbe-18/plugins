@@ -17,7 +17,10 @@ a{color:inherit}
 
 /* cabecera */
 .site{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
-.brand{font-weight:800;font-size:22px;text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:22px;line-height:1;white-space:nowrap;text-decoration:none}
+.brand svg{flex:none;width:48px;height:44px;fill:none;stroke:currentColor;stroke-width:5}
+.brand .techo{stroke:var(--mag)}
+.brand span{position:relative;top:.5em}
 .brand b{color:var(--mag)}
 .site nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .site nav a{text-decoration:none;font-weight:600}
@@ -132,6 +135,20 @@ button,input,select{font:inherit;color:inherit}
 .msgbox form{max-width:420px}
 .msgbox form .btn{margin-top:14px}
 
-footer{padding-top:16px;padding-bottom:20px;font-size:14px}
-footer p{margin:0 0 4px}
+/* pie de página */
+.pie{background:#0d1c24;color:#e8f0ee;border-top:1px solid #ffffff26;padding-top:44px;padding-bottom:32px;text-align:center}
+.pie p{margin:0;font-size:16px}
+.pie a{color:inherit;text-decoration:none}
+.pie a:focus-visible{outline-color:#ff5fae}
+.pie-logo{display:inline-block;margin-bottom:12px}
+.pie-logo svg{display:block;width:84px;height:77px;fill:none;stroke:currentColor;stroke-width:5}
+.pie-logo .techo{stroke:#ff5fae}
+.pie-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:18px 0}
+.pie-links a{padding:8px 0;font-weight:700}
+.pie-links a:hover{color:#ff5fae}
+.pie-redes{display:flex;justify-content:center;gap:14px;margin-bottom:24px}
+.pie-redes a{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#ffffff1f}
+.pie-redes a:hover{background:#ff5fae;color:#0d1c24}
+.pie-redes svg{width:24px;height:24px;fill:currentColor}
+.pie .pie-nota{margin-top:6px;font-size:14px;color:#b6c6c8}
 @media(prefers-reduced-motion:no-preference){.btn,.card{transition:border-color .15s}}
